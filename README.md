@@ -29,10 +29,32 @@
    - `post-fs-data.sh` 将 21 个库（77MB）载入 128MB 只读 `tmpfs`，按原厂精确贴标（`vendor_file` / `same_process_hal_file` / `vendor_hal_file`）后只读双层 `overlayfs` 挂载至 `/vendor/lib64`。
    - 开机完成后 `boot-completed.sh` 解除 `.boot_attempt` 标记；万一开机异常，**强重启一次即自动 `touch disable` 回退原厂**。
 
-## 3. 工具链
+## 3. 下载与安装
+
+### 适用环境
+- **实机验证机型**：vivo iQOO Neo9 (`PD2338` / SM8550 / Adreno 740v2)
+- **系统环境**：OriginOS 4（Android 14 / Vendor 33 / Kernel `5.15.137`）+ KernelSU（兼容无 `metamodule` 的 KernelSU 3.x 与 Magisk）
+- **其他机型提示**：安装脚本会检测 GPU（`Adreno740/750/735`）与 `overlayfs` 支持，但仅在 PD2338 OriginOS 4 实机完整验证，其他 SM8550 机型或不同 Android/Vendor 版本请谨慎评估风险。
+
+### 安装步骤
+1. 前往本仓库 [Releases](https://github.com/wmdhs12138/neo9-adreno-vulkan/releases) 页面下载最新刷机包（如 `Neo9-Adreno740-V863-Vulkan1.4-KSU-v2.0.zip`），核对页面提供的 SHA-256 校验值。
+2. 在 **KernelSU 管理器**（或 Magisk）的「模块」页面选择「从本地安装」，刷入该 `.zip` 后重启设备。
+3. 重启后可用 Vulkan Caps Viewer / GPU Inspector 确认驱动版本为 `512.863.1`、`Vulkan 1.4.295`，GLES 为 `V@0800.77`。
+
+### 自动防卡米与回滚机制
+- 每次启动前，`post-fs-data.sh` 会写入 `.boot_attempt` 标记；系统完全开机后 `boot-completed.sh` 自动清除该标记。
+- 若因系统更新或兼容问题导致无法正常进入桌面，**长按电源键强制重启一次**，看门狗将自动创建 `disable` 禁用模块并恢复原厂 GPU 驱动。
+- 如需手动卸载，直接在 KernelSU 管理器中禁用或卸载模块并重启即可（模块不修改任何系统分区文件）。
+
+## 4. 工具链
 - `tools/vk_probe.c`：Vulkan HAL/Loader 版本与扩展探测器
 - `tools/vk14_verify.c`：Vulkan 1.4 Core 真实硬件功能验证套件（Map2 / Maint5 / Maint6 / HostImageCopy / LocalRead）
 - `tools/vk_compute_verify.c`：Compute Shader 4096 元素比特级校验器
 - `tools/egl_probe.c` / `tools/opencl_probe.c`：EGL/GLES3 与 OpenCL 3.0 冒烟验证器
 - `tools/patch_v863_vk14.py` / `tools/patch_elf_soname.py` / `tools/audit_driver_abi.py` / `tools/build_ksu_module.py`
 - `tools/gpu_bench.sh`：GPU 负载、温度、功耗与 `gfxinfo` 采样脚本
+
+## 5. 免责声明与版权说明
+- 本仓库 Git 源码树仅包含原创构建脚本、ABI Shim 源码、验证工具与模块模板，**不包含任何闭源二进制文件**。
+- Releases 中附带的预打包 KSU 模块包含 Qualcomm 闭源 Adreno GPU 驱动二进制（`V@0863.1` / `V@0800.77`），其版权归 **Qualcomm Technologies, Inc.** 所有，仅用于个人技术研究、兼容性测试与非商业用途。如涉及版权问题请联系仓库维护者移除相应 Release 资产。
+- 刷入底层 GPU 驱动模块存在一定风险，请提前做好重要数据备份，使用本模块即代表你理解并自行承担相应风险。
