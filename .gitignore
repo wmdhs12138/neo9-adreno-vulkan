@@ -1,0 +1,21 @@
+# Ignore proprietary GPU driver blobs, downloaded packages, and compiled binaries
+vendor_blobs/
+downloads/
+staging/
+out/
+*.zip
+*.img
+*.so
+*.fw
+*.bin
+*.mbn
+*.mdt
+*.b0*
+*.elf
+tools/vk_probe
+tools/vk_compute_verify
+tools/vk14_verify
+tools/egl_probe
+tools/opencl_probe
+__pycache__/
+*.pyc

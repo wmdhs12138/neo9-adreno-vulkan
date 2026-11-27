@@ -1,0 +1,6 @@
+id=neo9_adreno_v800
+name=Neo9 Adreno 740 Driver (V@0863.1 Vulkan 1.4 + V@0800.77 GLES)
+version=v2.0.0-863.1-vk14
+versionCode=20086301
+author=Neo9-Adreno-Vulkan
+description=Closed-source Qualcomm V@0863.1 Vulkan 1.4.295 (150+ exts, hardware-verified Map2/Maint5/Maint6/HostImageCopy/LocalRead) + V@0800.77 OpenGL ES 3.2 for iQOO Neo9 (Adreno 740). Self-contained tmpfs+overlayfs with isolated libc35.so & bootloop watchdog.
